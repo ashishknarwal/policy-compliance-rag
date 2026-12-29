@@ -10,7 +10,7 @@ eval:
 	@echo "eval: placeholder - implemented in a later milestone"
 
 up:
-	@echo "up: placeholder - implemented in a later milestone"
+	terraform -chdir=infra apply
 
 destroy:
-	@echo "destroy: placeholder - implemented in a later milestone"
+	terraform -chdir=infra destroy
