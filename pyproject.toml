@@ -1,0 +1,17 @@
+[project]
+name = "policy-compliance-rag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Ashish Kumar Narwal", email = "121595859+ashishknarwal@users.noreply.github.com" }
+]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+policy-compliance-rag = "policy_compliance_rag:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
