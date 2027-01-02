@@ -1,10 +1,10 @@
 .PHONY: lint test eval up destroy
 
 lint:
-	@echo "lint: placeholder - implemented in a later milestone"
+	uv run ruff check .
 
 test:
-	@echo "test: placeholder - implemented in a later milestone"
+	uv run pytest
 
 eval:
 	@echo "eval: placeholder - implemented in a later milestone"
