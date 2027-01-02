@@ -30,3 +30,12 @@ class Settings(BaseSettings):
     retrieval_top_k: int = Field(default=15, gt=0)
     rerank_top_n: int = Field(default=5, gt=0)
     min_rerank_score: float = Field(default=0.35, ge=0.0, le=1.0)
+    context_min_rerank_score: float = Field(default=0.15, ge=0.0, le=1.0)
+    max_context_chunks: int = Field(default=3, gt=0)
+
+    ollama_base_url: str = Field(
+        default="http://localhost:11434",
+        min_length=1,
+    )
+    ollama_model_name: str = Field(default="qwen2.5:7b", min_length=1)
+    ollama_timeout_seconds: float = Field(default=180.0, gt=0)
