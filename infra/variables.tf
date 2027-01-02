@@ -15,3 +15,15 @@ variable "managed_identity_name" {
   type        = string
   default     = "id-policy-rag-app"
 }
+
+variable "dev_allowed_ip_cidr" {
+  description = "IPv4 CIDR allowed to reach the Ollama endpoint externally. Required when ollama_external_enabled is true."
+  type        = string
+  default     = ""
+}
+
+variable "ollama_external_enabled" {
+  description = "Whether the Ollama container app ingress is externally enabled for local development."
+  type        = bool
+  default     = true
+}

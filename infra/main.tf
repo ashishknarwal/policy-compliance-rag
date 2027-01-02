@@ -8,11 +8,12 @@ locals {
   suffix = random_string.suffix.result
 
   # Globally unique resource names share one random lowercase alphanumeric suffix.
-  storage_account_name         = "stpolicyrag${local.suffix}" # 17 of max 24 chars
-  search_service_name          = "srch-policy-rag-${local.suffix}"
-  container_registry_name      = "crpolicyrag${local.suffix}"
-  log_analytics_workspace_name = "log-policy-rag-${local.suffix}"
-  application_insights_name    = "appi-policy-rag-${local.suffix}"
+  storage_account_name           = "stpolicyrag${local.suffix}" # 17 of max 24 chars
+  search_service_name            = "srch-policy-rag-${local.suffix}"
+  container_registry_name        = "crpolicyrag${local.suffix}"
+  log_analytics_workspace_name   = "log-policy-rag-${local.suffix}"
+  application_insights_name      = "appi-policy-rag-${local.suffix}"
+  container_app_environment_name = "cae-policy-rag-${local.suffix}"
 }
 
 resource "azurerm_resource_group" "main" {
@@ -57,6 +58,19 @@ module "monitoring" {
   application_insights_name    = local.application_insights_name
   resource_group_name          = azurerm_resource_group.main.name
   location                     = azurerm_resource_group.main.location
+}
+
+module "container_apps" {
+  source = "./modules/container_apps"
+
+  name                       = local.container_app_environment_name
+  resource_group_name        = azurerm_resource_group.main.name
+  location                   = azurerm_resource_group.main.location
+  log_analytics_workspace_id = module.monitoring.log_analytics_workspace_id
+  storage_account_name       = module.storage.storage_account_name
+  storage_primary_access_key = module.storage.primary_access_key
+  dev_allowed_ip_cidr        = var.dev_allowed_ip_cidr
+  ollama_external_enabled    = var.ollama_external_enabled
 }
 
 # The application identity reads policy documents from blob storage.

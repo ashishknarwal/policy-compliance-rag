@@ -52,3 +52,13 @@ output "application_insights_name" {
   description = "Name of the Application Insights component."
   value       = module.monitoring.application_insights_name
 }
+
+output "container_app_environment_id" {
+  description = "Resource ID of the Azure Container Apps environment."
+  value       = module.container_apps.container_app_environment_id
+}
+
+output "ollama_base_url" {
+  description = "HTTPS base URL of the Ollama Container App."
+  value       = module.container_apps.ollama_fqdn
+}
