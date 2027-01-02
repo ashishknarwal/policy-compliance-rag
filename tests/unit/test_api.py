@@ -112,6 +112,7 @@ def client(
     )
     monkeypatch.setenv("AZURE_SEARCH_INDEX_NAME", "policies-index")
     monkeypatch.setenv("OLLAMA_MODEL_NAME", "qwen2.5:7b")
+    monkeypatch.setenv("APPLICATIONINSIGHTS_CONNECTION_STRING", "")
     app.dependency_overrides[get_pipeline] = lambda: fake_pipeline
     try:
         with TestClient(app) as test_client:

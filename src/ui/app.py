@@ -279,11 +279,15 @@ def _render_answer(result: dict[str, Any]) -> None:
         unsafe_allow_html=True,
     )
 
-    metric_columns = st.columns(4)
+    metric_columns = st.columns(5)
     metrics = [
         ("status", status_label),
         ("latency_ms", _format_latency(result.get("latency_ms"))),
         ("top_rerank_score", _format_score(result.get("top_rerank_score"))),
+        (
+            "abstention_stage",
+            str(result.get("abstention_stage", "none")),
+        ),
         ("model_name", str(result.get("model_name", "n/a"))),
     ]
     for column, (label, value) in zip(metric_columns, metrics, strict=True):
@@ -291,6 +295,25 @@ def _render_answer(result: dict[str, Any]) -> None:
             _metric_html(label, value),
             unsafe_allow_html=True,
         )
+
+    timings = result.get("timings")
+    if isinstance(timings, dict):
+        timing_columns = st.columns(4)
+        timing_metrics = [
+            ("retrieval_ms", _format_latency(timings.get("retrieval_ms"))),
+            ("rerank_ms", _format_latency(timings.get("rerank_ms"))),
+            ("generation_ms", _format_latency(timings.get("generation_ms"))),
+            ("total_ms", _format_latency(timings.get("total_ms"))),
+        ]
+        for column, (label, value) in zip(
+            timing_columns,
+            timing_metrics,
+            strict=True,
+        ):
+            column.markdown(
+                _metric_html(label, value),
+                unsafe_allow_html=True,
+            )
 
     st.subheader("Answer")
     st.markdown(str(result.get("answer", "")))

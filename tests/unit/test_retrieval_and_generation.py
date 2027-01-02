@@ -11,7 +11,7 @@ import pytest
 
 from src.config import Settings
 from src.generation.generator import SAFE_REFUSAL_ANSWER, OllamaComplianceGenerator
-from src.generation.models import LLMGenerationOutput
+from src.generation.models import LLMResponseSchema
 from src.generation.prompts import SYSTEM_PROMPT, build_user_prompt
 from src.retrieval.models import RetrievedChunk
 from src.retrieval.reranker import CrossEncoderReranker
@@ -387,7 +387,13 @@ def test_generator_assembles_streamed_ndjson_and_payload() -> None:
     payload = kwargs["json"]
     assert payload["model"] == settings.ollama_model_name
     assert payload["stream"] is True
-    assert payload["format"] == LLMGenerationOutput.model_json_schema()
+    assert payload["format"] == LLMResponseSchema.model_json_schema()
+    assert set(LLMResponseSchema.model_json_schema()["properties"]) == {
+        "answer",
+        "abstained",
+        "abstention_reason",
+        "citations",
+    }
     assert payload["options"] == {
         "temperature": 0.0,
         "num_predict": 600,

@@ -11,7 +11,7 @@ import httpx
 from pydantic import ValidationError
 
 from src.config import Settings
-from src.generation.models import LLMGenerationOutput
+from src.generation.models import LLMGenerationOutput, LLMResponseSchema
 from src.generation.prompts import SYSTEM_PROMPT, build_user_prompt
 from src.retrieval.models import RetrievedChunk
 
@@ -56,7 +56,7 @@ class OllamaComplianceGenerator:
                 },
             ],
             "stream": True,
-            "format": LLMGenerationOutput.model_json_schema(),
+            "format": LLMResponseSchema.model_json_schema(),
             "options": {
                 "temperature": 0.0,
                 "num_predict": 600,
@@ -65,7 +65,14 @@ class OllamaComplianceGenerator:
         }
         url = f"{self.settings.ollama_base_url.rstrip('/')}/api/chat"
         combined_content = self._stream_chat(url, payload)
-        output = self._parse_generation_output(combined_content)
+        parsed_output = self._parse_generation_output(combined_content)
+        output = LLMGenerationOutput(
+            answer=parsed_output.answer,
+            abstained=parsed_output.abstained,
+            abstention_reason=parsed_output.abstention_reason,
+            citations=parsed_output.citations,
+            context_chunks_used=len(context_chunks),
+        )
         return self._verify_citations(output, context_chunks)
 
     def warmup(self) -> bool:
@@ -117,6 +124,8 @@ class OllamaComplianceGenerator:
                 abstained=True,
                 abstention_reason="No relevant policy chunks were retrieved.",
                 citations=[],
+                abstention_stage="pre_llm_threshold",
+                context_chunks_used=0,
             )
 
         scores = [
@@ -141,6 +150,8 @@ class OllamaComplianceGenerator:
                 abstained=True,
                 abstention_reason=reason,
                 citations=[],
+                abstention_stage="pre_llm_threshold",
+                context_chunks_used=0,
             )
         return None
 
@@ -216,9 +227,9 @@ class OllamaComplianceGenerator:
         return "".join(content_parts)
 
     @staticmethod
-    def _parse_generation_output(content: str) -> LLMGenerationOutput:
+    def _parse_generation_output(content: str) -> LLMResponseSchema:
         try:
-            return LLMGenerationOutput.model_validate_json(content)
+            return LLMResponseSchema.model_validate_json(content)
         except ValidationError as exc:
             raise RuntimeError(
                 f"Ollama returned invalid generation output: {exc}"
@@ -262,7 +273,17 @@ class OllamaComplianceGenerator:
                 "; ".join(dropped_descriptions),
             )
 
-        if not output.abstained and not verified_citations:
+        context_chunks_used = len(chunks)
+        if output.abstained:
+            return output.model_copy(
+                update={
+                    "citations": verified_citations,
+                    "abstention_stage": "llm_refusal",
+                    "context_chunks_used": context_chunks_used,
+                }
+            )
+
+        if not verified_citations:
             return output.model_copy(
                 update={
                     "answer": SAFE_REFUSAL_ANSWER,
@@ -272,10 +293,18 @@ class OllamaComplianceGenerator:
                         "retrieved policy context."
                     ),
                     "citations": [],
+                    "abstention_stage": "post_llm_citation_check",
+                    "context_chunks_used": context_chunks_used,
                 }
             )
 
-        return output.model_copy(update={"citations": verified_citations})
+        return output.model_copy(
+            update={
+                "citations": verified_citations,
+                "abstention_stage": "none",
+                "context_chunks_used": context_chunks_used,
+            }
+        )
 
 
 def _normalize_policy_id(policy_id: str) -> str:

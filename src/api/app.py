@@ -15,6 +15,7 @@ from src.api.schemas import HealthResponse, QueryRequest, WarmupResponse
 from src.config import Settings
 from src.generation.models import ComplianceAnswer
 from src.generation.pipeline import ComplianceRAGPipeline
+from src.observability.telemetry import configure_telemetry, flush_telemetry
 
 logger = logging.getLogger(__name__)
 
@@ -41,17 +42,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Initialize shared application resources once on startup."""
     settings = Settings()
     app.state.settings = settings
+    configure_telemetry(settings)
     pipeline: ComplianceRAGPipeline | None = None
-    if get_pipeline not in app.dependency_overrides:
-        pipeline = ComplianceRAGPipeline(settings)
-    app.state.pipeline = pipeline
     try:
+        if get_pipeline not in app.dependency_overrides:
+            pipeline = ComplianceRAGPipeline(settings)
+        app.state.pipeline = pipeline
         yield
     finally:
         current_pipeline = getattr(app.state, "pipeline", None)
         if current_pipeline is not None:
             current_pipeline.close()
         app.state.pipeline = None
+        flush_telemetry()
 
 
 app = FastAPI(

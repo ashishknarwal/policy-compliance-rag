@@ -39,3 +39,9 @@ class Settings(BaseSettings):
     )
     ollama_model_name: str = Field(default="qwen2.5:7b", min_length=1)
     ollama_timeout_seconds: float = Field(default=180.0, gt=0)
+
+    applicationinsights_connection_string: str | None = None
+    otel_service_name: str = Field(
+        default="policy-compliance-rag",
+        min_length=1,
+    )
