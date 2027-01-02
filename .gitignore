@@ -222,6 +222,10 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Generated eval reports
+evals/reports/*.json
+evals/reports/*.md
+
 # Terraform
 **/.terraform/*
 *.tfstate

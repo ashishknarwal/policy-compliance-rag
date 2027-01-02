@@ -1,4 +1,4 @@
-.PHONY: lint test api ui eval up destroy
+.PHONY: lint test api ui eval eval-retrieval up destroy
 
 lint:
 	uv run ruff check .
@@ -12,8 +12,11 @@ api:
 ui:
 	uv run streamlit run src/ui/app.py
 
+eval-retrieval:
+	uv run python -m evals.runner --mode retrieval
+
 eval:
-	@echo "eval: placeholder - implemented in a later milestone"
+	uv run python -m evals.runner --mode e2e
 
 up:
 	terraform -chdir=infra apply
