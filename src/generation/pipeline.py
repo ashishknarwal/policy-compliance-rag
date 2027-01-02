@@ -45,10 +45,20 @@ class ComplianceRAGPipeline:
             else OllamaComplianceGenerator(self.settings)
         )
 
-    def run(self, query: str) -> ComplianceAnswer:
+    def run(
+        self,
+        query: str,
+        *,
+        active_only: bool = True,
+        policy_id: str | None = None,
+    ) -> ComplianceAnswer:
         """Execute retrieval, reranking, and generation for one query."""
         started_at = time.perf_counter()
-        candidates = self._retriever.retrieve(query)
+        candidates = self._retriever.retrieve(
+            query,
+            active_only=active_only,
+            policy_id=policy_id,
+        )
         reranked_chunks = self._reranker.rerank(query, candidates)
         top_rerank_score = _top_rerank_score(reranked_chunks)
         generation = self._generator.generate(query, reranked_chunks)
