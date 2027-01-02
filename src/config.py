@@ -22,3 +22,11 @@ class Settings(BaseSettings):
         min_length=1,
     )
     embedding_dimensions: int = Field(default=384, gt=0)
+
+    reranker_model_name: str = Field(
+        default="BAAI/bge-reranker-base",
+        min_length=1,
+    )
+    retrieval_top_k: int = Field(default=15, gt=0)
+    rerank_top_n: int = Field(default=5, gt=0)
+    min_rerank_score: float = Field(default=0.35, ge=0.0, le=1.0)
