@@ -11,8 +11,10 @@ dependencies = [
     "azure-identity>=1.27.1",
     "azure-search-documents>=12.1.0",
     "azure-storage-blob>=12.31.1",
+    "pdfplumber>=0.11.11",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.17.0",
+    "pyyaml>=6.0.5",
 ]
 
 [project.scripts]
